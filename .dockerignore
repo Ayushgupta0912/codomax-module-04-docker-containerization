@@ -1,0 +1,27 @@
+# Version control and local configuration
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules
+npm-debug.log*
+coverage
+dist
+build
+
+# Editor/OS files
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Evidence can be large and is not needed to build the image
+evidence
+lab-notes
+docs
+README.md
+LINKEDIN-POST-DRAFT.md
+SUBMISSION-CHECKLIST.md

@@ -1,0 +1,60 @@
+name: codomax-docker-task-board
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    image: codomax-docker-task-board:1.0
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-Codomax Docker Task Board}
+      APP_ENV: ${APP_ENV:-development}
+      PORT: "3000"
+      DATA_FILE: /app/data/tasks.json
+    volumes:
+      - task_data:/app/data
+    networks:
+      - backend
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND_IP:-127.0.0.1}:${HOST_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+
+volumes:
+  task_data:
+    name: codomax_task_data
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
